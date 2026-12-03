@@ -68,7 +68,10 @@ const teamsSchema = baseSchema.extend({
 
 const googleChatSchema = baseSchema.extend({
 	type: z.literal("google_chat"),
-	address: z.string().min(1, "Webhook URL is required").url("Please enter a valid URL"),
+	address: z
+		.string()
+		.min(1, "Webhook URL is required")
+		.url({ protocol: /^https$/, message: "Please enter a valid HTTPS webhook URL" }),
 });
 
 const telegramSchema = baseSchema.extend({

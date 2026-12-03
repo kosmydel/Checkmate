@@ -1433,6 +1433,12 @@
 					"placeholderWebhook": "https://your-server.com/webhook",
 					"title": "العنوان"
 				},
+				"googleChat": {
+					"title": "إعدادات Google Chat",
+					"description": "الصق عنوان URL لخطاف الويب الوارد لمساحة Google Chat.",
+					"optionWebhookUrl": "عنوان URL لخطاف الويب",
+					"placeholder": "https://chat.googleapis.com/v1/spaces/.../messages?key=...&token=..."
+				},
 				"homeServer": {
 					"optionHomeServer": "الخادم الرئيسي",
 					"placeholder": "example.com"
@@ -1475,7 +1481,8 @@
 						"pushover": "Pushover",
 						"signalgrid": "Signalgrid",
 						"twilio": "Twilio",
-						"ntfy": "ntfy"
+						"ntfy": "ntfy",
+						"google_chat": "Google Chat"
 					}
 				},
 				"telegram": {

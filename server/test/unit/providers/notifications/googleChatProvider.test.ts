@@ -21,6 +21,10 @@ const sentPayload = () => mockGotPost.mock.calls[0][1].json;
 const sentCard = () => sentPayload().cardsV2[0].card;
 const allWidgets = () => sentCard().sections.flatMap((section: { widgets: unknown[] }) => section.widgets);
 const buttons = () => allWidgets().find((w: Record<string, unknown>) => "buttonList" in w)?.buttonList.buttons ?? [];
+const topLabels = () =>
+	sentCard()
+		.sections[0].widgets.map((w: any) => w.decoratedText?.topLabel)
+		.filter(Boolean);
 
 testNotificationProviderContract("GoogleChatProvider", {
 	create: () => {
@@ -34,7 +38,7 @@ describe("GoogleChatProvider", () => {
 	beforeEach(() => mockGotPost.mockReset().mockResolvedValue({}));
 
 	describe("sendTestAlert", () => {
-		it("posts a plain text test message to the webhook", async () => {
+		it("posts a test card to the webhook", async () => {
 			const { provider } = createProvider();
 
 			const result = await provider.sendTestAlert(makeNotification({ type: "google_chat", address: WEBHOOK }));
@@ -43,7 +47,18 @@ describe("GoogleChatProvider", () => {
 			expect(mockGotPost).toHaveBeenCalledWith(
 				WEBHOOK,
 				expect.objectContaining({
-					json: { text: "This is a test notification from Checkmate" },
+					json: {
+						fallbackText: "This is a test notification from Checkmate",
+						cardsV2: [
+							{
+								cardId: "checkmate-notification",
+								card: {
+									header: { title: "Checkmate test notification" },
+									sections: [{ widgets: [{ textParagraph: { text: "This is a test notification from Checkmate" } }] }],
+								},
+							},
+						],
+					},
 					timeout: { request: 30000 },
 					retry: { limit: 0 },
 				})
@@ -79,11 +94,12 @@ describe("GoogleChatProvider", () => {
 
 			expect(result).toBe(true);
 			expect(mockGotPost).toHaveBeenCalledWith(WEBHOOK, expect.objectContaining({ timeout: { request: 30000 }, retry: { limit: 0 } }));
-			expect(sentPayload().text).toBe("Monitor Down: Test Monitor");
+			expect(sentPayload()).not.toHaveProperty("text");
+			expect(sentPayload().fallbackText).toBe("Monitor Down: Test Monitor");
 			expect(sentPayload().cardsV2[0].cardId).toBe("checkmate-notification");
-			expect(sentCard().header).toEqual({ title: "Monitor Down: Test Monitor", subtitle: "Test Monitor" });
+			expect(sentCard().header).toEqual({ title: "Monitor Down: Test Monitor" });
 			expect(sentCard().sections[0].widgets).toEqual([
-				{ textParagraph: { text: "Monitor &quot;Test Monitor&quot; is currently down." } },
+				{ textParagraph: { text: 'Monitor "Test Monitor" is currently down.' } },
 				{ decoratedText: { topLabel: "Status", text: '<font color="#FF0000"><b>down</b></font>' } },
 				{ decoratedText: { topLabel: "Type", text: "http" } },
 				{ decoratedText: { topLabel: "URL", text: "https://example.com", wrapText: true } },
@@ -92,6 +108,18 @@ describe("GoogleChatProvider", () => {
 				header: "Details",
 				widgets: [{ textParagraph: { text: "• URL: https://example.com<br>• Status: Down" } }],
 			});
+			expect(allWidgets()).toContainEqual({ textParagraph: { text: '<font color="#808080">Checkmate | Wed, 01 Jan 2025 00:00:00 GMT</font>' } });
+		});
+
+		it.each([[""], ["   "]])("omits the URL row when the monitor URL is %j (heartbeat monitors)", async (url) => {
+			const { provider } = createProvider();
+
+			await provider.sendMessage(
+				makeNotification({ type: "google_chat", address: WEBHOOK }),
+				makeMessage({ monitor: { id: "mon-1", name: "Cron job", url, type: "heartbeat", status: "down" } })
+			);
+
+			expect(topLabels()).toEqual(["Status", "Type"]);
 		});
 
 		it("links to the monitor page", async () => {
@@ -114,6 +142,17 @@ describe("GoogleChatProvider", () => {
 			const { provider } = createProvider();
 
 			await provider.sendMessage(makeNotification({ type: "google_chat", address: WEBHOOK }), makeMessage({ clientHost }));
+
+			expect(buttons()).toEqual([]);
+		});
+
+		it("omits the monitor button for a message whose type has no details page", async () => {
+			const { provider } = createProvider();
+
+			await provider.sendMessage(
+				makeNotification({ type: "google_chat", address: WEBHOOK }),
+				makeMessage({ monitor: { id: "system", name: "System", type: "system", status: "up", url: "https://app.example.com" } })
+			);
 
 			expect(buttons()).toEqual([]);
 		});
@@ -149,15 +188,23 @@ describe("GoogleChatProvider", () => {
 			expect(sentCard().sections[0].widgets[1].decoratedText.text).toContain(`color="${color}"`);
 		});
 
-		it("escapes HTML in monitor values", async () => {
+		it("escapes HTML in every card text built from monitor data", async () => {
 			const { provider } = createProvider();
+			const base = makeMessage();
 
 			await provider.sendMessage(
 				makeNotification({ type: "google_chat", address: WEBHOOK }),
-				makeMessage({ monitor: { id: "mon-1", name: "<b>x</b>", url: "https://e.com/?a=1&b=<2>", type: "http", status: "down" } })
+				makeMessage({
+					monitor: { id: "mon-1", name: "<b>x</b> & co", url: "https://e.com/?a=1&b=<2>", type: "http", status: "<down>" },
+					content: { ...base.content, summary: "<b>x</b> & co is down", details: ["<script>"] },
+				})
 			);
 
-			expect(sentCard().sections[0].widgets[3].decoratedText.text).toBe("https://e.com/?a=1&amp;b=&lt;2&gt;");
+			const widgets = sentCard().sections[0].widgets;
+			expect(widgets[0].textParagraph.text).toBe("&lt;b&gt;x&lt;/b&gt; &amp; co is down");
+			expect(widgets[1].decoratedText.text).toBe('<font color="#FF0000"><b>&lt;down&gt;</b></font>');
+			expect(widgets[3].decoratedText.text).toBe("https://e.com/?a=1&amp;b=&lt;2&gt;");
+			expect(sentCard().sections[1].widgets[0].textParagraph.text).toBe("• &lt;script&gt;");
 		});
 
 		it("returns false without posting when the webhook URL is missing", async () => {
