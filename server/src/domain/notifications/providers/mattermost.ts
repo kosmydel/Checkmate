@@ -1,8 +1,7 @@
 const SERVICE_NAME = "MattermostProvider";
-import { getMonitorPath, MonitorTypes, type MonitorType } from "@/domain/monitors/monitor.type.js";
 import type { Notification, NotificationMessage } from "@/domain/notifications/notification.type.js";
 import { NotificationProvider } from "@/domain/notifications/providers/INotificationProvider.js";
-import { CLIENT_HOST_FALLBACK, getTestMessage } from "@/domain/notifications/providers/utils.js";
+import { getTestMessage, monitorDetailsUrl } from "@/domain/notifications/providers/utils.js";
 import got from "got";
 
 type MattermostField = { title: string; value: string; short: boolean };
@@ -78,7 +77,7 @@ export class MattermostProvider extends NotificationProvider {
 	}
 
 	private buildPayload(message: NotificationMessage): MattermostPayload {
-		const monitorUrl = this.monitorUrl(message);
+		const monitorUrl = monitorDetailsUrl(message);
 		const fields: MattermostField[] = [
 			{ title: "Monitor", value: message.monitor.name, short: true },
 			{ title: "Type", value: message.monitor.type, short: true },
@@ -125,21 +124,6 @@ export class MattermostProvider extends NotificationProvider {
 				},
 			],
 		};
-	}
-
-	private monitorUrl(message: NotificationMessage): string | undefined {
-		const clientHost = message.clientHost?.trim();
-		if (!clientHost || clientHost === CLIENT_HOST_FALLBACK) {
-			return undefined;
-		}
-
-		// A message whose type has no details page gets no link.
-		const type = message.monitor.type;
-		if (!MonitorTypes.some((t) => t === type)) {
-			return undefined;
-		}
-
-		return `${clientHost}/${getMonitorPath(type as MonitorType)}/${message.monitor.id}`;
 	}
 
 	private severityColor(severity: NotificationMessage["severity"]): string {

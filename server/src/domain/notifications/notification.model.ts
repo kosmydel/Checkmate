@@ -1,6 +1,6 @@
 import { Schema, model, type Types } from "mongoose";
-import type { Notification, NotificationChannel } from "@/domain/notifications/notification.type.js";
-import { NtfyAuthTypes } from "@/domain/notifications/notification.type.js";
+import type { Notification } from "@/domain/notifications/notification.type.js";
+import { NotificationChannels, NtfyAuthTypes } from "@/domain/notifications/notification.type.js";
 
 interface NotificationDocument extends Omit<Notification, "id" | "userId" | "teamId" | "createdAt" | "updatedAt"> {
 	_id: Types.ObjectId;
@@ -26,22 +26,7 @@ const NotificationSchema = new Schema<NotificationDocument>(
 		},
 		type: {
 			type: String,
-			enum: [
-				"email",
-				"slack",
-				"discord",
-				"webhook",
-				"rocket_chat",
-				"mattermost",
-				"pager_duty",
-				"matrix",
-				"teams",
-				"telegram",
-				"pushover",
-				"signalgrid",
-				"twilio",
-				"ntfy",
-			] as NotificationChannel[],
+			enum: NotificationChannels,
 			required: true,
 		},
 		notificationName: {
