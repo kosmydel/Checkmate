@@ -1399,10 +1399,10 @@
 					"title": "Adres"
 				},
 				"googleChat": {
-					"title": "Konfiguracja Google Chat",
 					"description": "Wklej adres URL przychodzącego webhooka pokoju Google Chat.",
 					"optionWebhookUrl": "Adres URL webhooka",
-					"placeholder": "https://chat.googleapis.com/v1/spaces/.../messages?key=...&token=..."
+					"placeholder": "https://chat.googleapis.com/v1/spaces/.../messages?key=...&token=...",
+					"title": "Konfiguracja Google Chat"
 				},
 				"homeServer": {
 					"optionHomeServer": "Serwer domowy",

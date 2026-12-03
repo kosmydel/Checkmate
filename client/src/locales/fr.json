@@ -1427,10 +1427,10 @@
 					"title": "Adresse"
 				},
 				"googleChat": {
-					"title": "Configuration de Google Chat",
 					"description": "Collez l'URL du webhook entrant d'un espace Google Chat.",
 					"optionWebhookUrl": "URL du webhook",
-					"placeholder": "https://chat.googleapis.com/v1/spaces/.../messages?key=...&token=..."
+					"placeholder": "https://chat.googleapis.com/v1/spaces/.../messages?key=...&token=...",
+					"title": "Configuration de Google Chat"
 				},
 				"homeServer": {
 					"optionHomeServer": "Serveur d'accueil",

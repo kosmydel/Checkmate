@@ -1424,10 +1424,10 @@
 					"title": "地址"
 				},
 				"googleChat": {
-					"title": "Google Chat 設定",
 					"description": "貼上 Google Chat 聊天室的傳入 Webhook URL。",
 					"optionWebhookUrl": "Webhook URL",
-					"placeholder": "https://chat.googleapis.com/v1/spaces/.../messages?key=...&token=..."
+					"placeholder": "https://chat.googleapis.com/v1/spaces/.../messages?key=...&token=...",
+					"title": "Google Chat 設定"
 				},
 				"homeServer": {
 					"optionHomeServer": "主伺服器",

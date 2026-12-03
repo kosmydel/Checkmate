@@ -1430,10 +1430,10 @@
 					"title": "Adresa"
 				},
 				"googleChat": {
-					"title": "Konfigurace Google Chat",
 					"description": "Vložte URL příchozího webhooku prostoru Google Chat.",
 					"optionWebhookUrl": "URL webhooku",
-					"placeholder": "https://chat.googleapis.com/v1/spaces/.../messages?key=...&token=..."
+					"placeholder": "https://chat.googleapis.com/v1/spaces/.../messages?key=...&token=...",
+					"title": "Konfigurace Google Chat"
 				},
 				"homeServer": {
 					"optionHomeServer": "Domovský server",

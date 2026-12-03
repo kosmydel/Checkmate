@@ -1434,10 +1434,10 @@
 					"title": "العنوان"
 				},
 				"googleChat": {
-					"title": "إعدادات Google Chat",
-					"description": "الصق عنوان URL لخطاف الويب الوارد لمساحة Google Chat.",
-					"optionWebhookUrl": "عنوان URL لخطاف الويب",
-					"placeholder": "https://chat.googleapis.com/v1/spaces/.../messages?key=...&token=..."
+					"description": "الصق عنوان URL لـ Webhook الوارد لمساحة Google Chat.",
+					"optionWebhookUrl": "عنوان URL لـ Webhook",
+					"placeholder": "https://chat.googleapis.com/v1/spaces/.../messages?key=...&token=...",
+					"title": "إعدادات Google Chat"
 				},
 				"homeServer": {
 					"optionHomeServer": "الخادم الرئيسي",

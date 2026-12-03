@@ -1426,10 +1426,10 @@
 					"title": "Adres"
 				},
 				"googleChat": {
-					"title": "Google Chat yapılandırması",
 					"description": "Bir Google Chat alanının gelen webhook URL'sini yapıştırın.",
 					"optionWebhookUrl": "Webhook URL'si",
-					"placeholder": "https://chat.googleapis.com/v1/spaces/.../messages?key=...&token=..."
+					"placeholder": "https://chat.googleapis.com/v1/spaces/.../messages?key=...&token=...",
+					"title": "Google Chat yapılandırması"
 				},
 				"homeServer": {
 					"optionHomeServer": "Ana sunucu",

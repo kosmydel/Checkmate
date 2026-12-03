@@ -21,6 +21,7 @@ const sentPayload = () => mockGotPost.mock.calls[0][1].json;
 const sentCard = () => sentPayload().cardsV2[0].card;
 const allWidgets = () => sentCard().sections.flatMap((section: { widgets: unknown[] }) => section.widgets);
 const buttons = () => allWidgets().find((w: Record<string, unknown>) => "buttonList" in w)?.buttonList.buttons ?? [];
+const row = (label: string) => sentCard().sections[0].widgets.find((w: any) => w.decoratedText?.topLabel === label)?.decoratedText.text;
 const topLabels = () =>
 	sentCard()
 		.sections[0].widgets.map((w: any) => w.decoratedText?.topLabel)
@@ -100,6 +101,7 @@ describe("GoogleChatProvider", () => {
 			expect(sentCard().header).toEqual({ title: "Monitor Down: Test Monitor" });
 			expect(sentCard().sections[0].widgets).toEqual([
 				{ textParagraph: { text: 'Monitor "Test Monitor" is currently down.' } },
+				{ decoratedText: { topLabel: "Monitor", text: "Test Monitor" } },
 				{ decoratedText: { topLabel: "Status", text: '<font color="#FF0000"><b>down</b></font>' } },
 				{ decoratedText: { topLabel: "Type", text: "http" } },
 				{ decoratedText: { topLabel: "URL", text: "https://example.com", wrapText: true } },
@@ -119,7 +121,7 @@ describe("GoogleChatProvider", () => {
 				makeMessage({ monitor: { id: "mon-1", name: "Cron job", url, type: "heartbeat", status: "down" } })
 			);
 
-			expect(topLabels()).toEqual(["Status", "Type"]);
+			expect(topLabels()).toEqual(["Monitor", "Status", "Type"]);
 		});
 
 		it("links to the monitor page", async () => {
@@ -185,26 +187,45 @@ describe("GoogleChatProvider", () => {
 				makeMessage({ severity: severity as NotificationSeverity })
 			);
 
-			expect(sentCard().sections[0].widgets[1].decoratedText.text).toContain(`color="${color}"`);
+			expect(row("Status")).toContain(`color="${color}"`);
 		});
 
-		it("escapes HTML in every card text built from monitor data", async () => {
+		it("escapes HTML in card text built from monitor data", async () => {
 			const { provider } = createProvider();
-			const base = makeMessage();
+			const base = makeMessageWithThresholds();
 
 			await provider.sendMessage(
 				makeNotification({ type: "google_chat", address: WEBHOOK }),
 				makeMessage({
 					monitor: { id: "mon-1", name: "<b>x</b> & co", url: "https://e.com/?a=1&b=<2>", type: "http", status: "<down>" },
-					content: { ...base.content, summary: "<b>x</b> & co is down", details: ["<script>"] },
+					content: {
+						...base.content,
+						title: "Monitor Down: <b>x</b> & co",
+						summary: "<b>x</b> & co is down",
+						details: ["<script>"],
+						thresholds: [{ metric: "cpu", currentValue: 90, threshold: 80, unit: "<%>", formattedValue: "90 & up" }],
+					},
 				})
 			);
 
-			const widgets = sentCard().sections[0].widgets;
-			expect(widgets[0].textParagraph.text).toBe("&lt;b&gt;x&lt;/b&gt; &amp; co is down");
-			expect(widgets[1].decoratedText.text).toBe('<font color="#FF0000"><b>&lt;down&gt;</b></font>');
-			expect(widgets[3].decoratedText.text).toBe("https://e.com/?a=1&amp;b=&lt;2&gt;");
-			expect(sentCard().sections[1].widgets[0].textParagraph.text).toBe("• &lt;script&gt;");
+			expect(sentCard().sections[0].widgets[0].textParagraph.text).toBe("&lt;b&gt;x&lt;/b&gt; &amp; co is down");
+			expect(row("Monitor")).toBe("&lt;b&gt;x&lt;/b&gt; &amp; co");
+			expect(row("Status")).toBe('<font color="#FF0000"><b>&lt;down&gt;</b></font>');
+			expect(row("URL")).toBe("https://e.com/?a=1&amp;b=&lt;2&gt;");
+			expect(sentCard().sections[1].widgets[0].decoratedText.text).toBe("90 &amp; up (threshold: 80&lt;%&gt;)");
+			expect(sentCard().sections[2].widgets[0].textParagraph.text).toBe("• &lt;script&gt;");
+		});
+
+		it("sends the title unescaped in the plain-text header and fallbackText", async () => {
+			const { provider } = createProvider();
+
+			await provider.sendMessage(
+				makeNotification({ type: "google_chat", address: WEBHOOK }),
+				makeMessage({ content: { ...makeMessage().content, title: "Monitor Down: A & B" } })
+			);
+
+			expect(sentCard().header.title).toBe("Monitor Down: A & B");
+			expect(sentPayload().fallbackText).toBe("Monitor Down: A & B");
 		});
 
 		it("returns false without posting when the webhook URL is missing", async () => {

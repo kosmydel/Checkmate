@@ -94,6 +94,7 @@ export class GoogleChatProvider extends NotificationProvider {
 		const color = SEVERITY_COLORS[message.severity] ?? "#808080";
 		const monitorWidgets: GoogleChatWidget[] = [
 			{ textParagraph: { text: escapeHtml(message.content.summary) } },
+			{ decoratedText: { topLabel: "Monitor", text: escapeHtml(message.monitor.name) } },
 			{ decoratedText: { topLabel: "Status", text: `<font color="${color}"><b>${escapeHtml(message.monitor.status)}</b></font>` } },
 			{ decoratedText: { topLabel: "Type", text: escapeHtml(message.monitor.type) } },
 		];
@@ -139,6 +140,7 @@ export class GoogleChatProvider extends NotificationProvider {
 			],
 		});
 
+		// header.title and fallbackText are plain text fields, so the title is sent unescaped.
 		return {
 			fallbackText: message.content.title,
 			cardsV2: [{ cardId: CARD_ID, card: { header: { title: message.content.title }, sections } }],

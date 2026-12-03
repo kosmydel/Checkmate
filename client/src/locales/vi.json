@@ -1424,10 +1424,10 @@
 					"title": "Địa chỉ"
 				},
 				"googleChat": {
-					"title": "Cấu hình Google Chat",
 					"description": "Dán URL webhook đến của một không gian Google Chat.",
 					"optionWebhookUrl": "URL webhook",
-					"placeholder": "https://chat.googleapis.com/v1/spaces/.../messages?key=...&token=..."
+					"placeholder": "https://chat.googleapis.com/v1/spaces/.../messages?key=...&token=...",
+					"title": "Cấu hình Google Chat"
 				},
 				"homeServer": {
 					"optionHomeServer": "Máy chủ chính",

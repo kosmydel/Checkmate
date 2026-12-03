@@ -1426,10 +1426,10 @@
 					"title": "Adresse"
 				},
 				"googleChat": {
-					"title": "Google Chat-Konfiguration",
-					"description": "Füge die URL des eingehenden Webhooks eines Google Chat-Bereichs ein.",
+					"description": "Fügen Sie die URL des eingehenden Webhooks eines Google Chat-Gruppenbereichs ein.",
 					"optionWebhookUrl": "Webhook-URL",
-					"placeholder": "https://chat.googleapis.com/v1/spaces/.../messages?key=...&token=..."
+					"placeholder": "https://chat.googleapis.com/v1/spaces/.../messages?key=...&token=...",
+					"title": "Google Chat-Konfiguration"
 				},
 				"homeServer": {
 					"optionHomeServer": "Home-Server",

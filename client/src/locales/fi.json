@@ -1426,10 +1426,10 @@
 					"title": "Osoite"
 				},
 				"googleChat": {
-					"title": "Google Chat -määritys",
 					"description": "Liitä Google Chat -tilan saapuvan webhookin URL-osoite.",
 					"optionWebhookUrl": "Webhookin URL-osoite",
-					"placeholder": "https://chat.googleapis.com/v1/spaces/.../messages?key=...&token=..."
+					"placeholder": "https://chat.googleapis.com/v1/spaces/.../messages?key=...&token=...",
+					"title": "Google Chat -määritys"
 				},
 				"homeServer": {
 					"optionHomeServer": "Kotipalvelin",

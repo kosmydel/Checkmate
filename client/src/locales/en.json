@@ -1494,10 +1494,10 @@
 					"title": "Address"
 				},
 				"googleChat": {
-					"title": "Google Chat configuration",
-					"description": "Paste the incoming webhook URL of a Google Chat space (Space settings → Apps & integrations → Webhooks).",
+					"description": "Paste the incoming webhook URL of a Google Chat space.",
 					"optionWebhookUrl": "Webhook URL",
-					"placeholder": "https://chat.googleapis.com/v1/spaces/.../messages?key=...&token=..."
+					"placeholder": "https://chat.googleapis.com/v1/spaces/.../messages?key=...&token=...",
+					"title": "Google Chat configuration"
 				},
 				"homeServer": {
 					"optionHomeServer": "Home server",

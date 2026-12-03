@@ -1430,10 +1430,10 @@
 					"title": "Адреса"
 				},
 				"googleChat": {
-					"title": "Налаштування Google Chat",
 					"description": "Вставте URL вхідного вебхука простору Google Chat.",
 					"optionWebhookUrl": "URL вебхука",
-					"placeholder": "https://chat.googleapis.com/v1/spaces/.../messages?key=...&token=..."
+					"placeholder": "https://chat.googleapis.com/v1/spaces/.../messages?key=...&token=...",
+					"title": "Налаштування Google Chat"
 				},
 				"homeServer": {
 					"optionHomeServer": "Домашній сервер",

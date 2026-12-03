@@ -1495,10 +1495,10 @@
 					"title": "Endereço"
 				},
 				"googleChat": {
-					"title": "Configuração do Google Chat",
 					"description": "Cole a URL do webhook de entrada de um espaço do Google Chat.",
 					"optionWebhookUrl": "URL do webhook",
-					"placeholder": "https://chat.googleapis.com/v1/spaces/.../messages?key=...&token=..."
+					"placeholder": "https://chat.googleapis.com/v1/spaces/.../messages?key=...&token=...",
+					"title": "Configuração do Google Chat"
 				},
 				"homeServer": {
 					"optionHomeServer": "Servidor principal",
